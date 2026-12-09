@@ -451,10 +451,6 @@ body[data-tema="polvora"] footer{display:none}
       <div><h1>Lesiones por pólvora</h1><p>Nariño · Sivigila, evento 452 · IDSN</p></div>
       <button class="btn" id="reset" type="button" title="Volver a la vista inicial">Inicio</button>
     </header>
-    <nav class="pztabs" role="tablist" aria-label="Secciones del panel">
-      <button type="button" data-pane="res" aria-selected="true">Resumen</button>
-      <button type="button" data-pane="inf" aria-selected="false">Información</button>
-    </nav>
     <div class="pzbody">
       <div class="pzpane" data-pane="res">
         <p class="pzlab">Periodo</p>
@@ -465,30 +461,6 @@ body[data-tema="polvora"] footer{display:none}
         <div class="dossier" id="dossier" aria-live="polite"></div>
         <p class="pzlab" id="pzRankT">Municipios con más lesionados</p>
         <div id="pzRank"></div>
-      </div>
-      <div class="pzpane" data-pane="inf" hidden>
-        <div class="pzcard"><h3>Nariño frente al país</h3>
-          <ul class="pzlist">
-            <li><b>2.º departamento</b> con más lesionados en la temporada 2025-2026, después de Antioquia, que tiene unas cuatro veces más habitantes.</li>
-            <li><b>148</b> lesionados en Nariño según el INS (corte 4 de enero de 2026), de <b>1.604</b> en el país (+21,9 % frente a 2024-2025).</li>
-            <li>En Nariño lesiona más la <b>papa explosiva</b>; en el país, los totes (32 %) y los voladores (18 %).</li>
-            <li>Según el INS, Nariño fue el departamento con más casos del país en 2024 y 2025.</li>
-          </ul>
-          <p class="pzsmall">Fuentes: <a href="https://www.eltiempo.com/salud/casos-por-polvora-aumentan-21-9-en-colombia-ins-reporta-mayor-afectacion-en-menores-durante-temporada-2025-2026-3521883" target="_blank" rel="noopener">balance del INS (El Tiempo)</a>, <a href="https://www.ins.gov.co/BibliotecaDigital/2026-boletin-epidemiologico-semana-17.pdf" target="_blank" rel="noopener">BES semana 17 de 2026</a>, <a href="https://portalsivigila.ins.gov.co/polvora" target="_blank" rel="noopener">Portal Sivigila</a>. Las cifras del INS tienen otra fecha de corte.</p></div>
-        <div class="pzcard pzprev"><h3>Para prevenir</h3>
-          <ul class="pzlist">
-            <li><b>No compre ni use pólvora.</b> Deje los espectáculos a personas autorizadas.</li>
-            <li><b>Niñas, niños y adolescentes</b> nunca deben manipularla ni estar cerca de quien la usa.</li>
-            <li><b>Alcohol y pólvora, no:</b> más de un tercio de los lesionados había consumido alcohol.</li>
-            <li><b>Si hay una quemadura:</b> lave con agua limpia a temperatura ambiente, no aplique cremas ni remedios caseros, cubra con tela limpia y vaya a urgencias. Emergencias: <b>123</b>.</li>
-          </ul></div>
-        <div class="pzcard notes"><h3>Cómo se calcularon las cifras</h3>
-          <p><b>Fuente:</b> Sivigila, evento 452, bases de vigilancia intensificada y rutinaria de Nariño: 501 casos válidos (se eliminaron 3 duplicados y 1 descartado). Son casos notificados. Corte: <span id="pzCorte"></span>.</p>
-          <p><b>Temporada 2026-2027 (en curso):</b> cifras preliminares del <a href="https://epidemiologia.idsn.gov.co/salud-en-datos/emergencias-y-desastres/vigilancia-intensificada-lesiones-por-polvora-pirotecnica/" target="_blank" rel="noopener">tablero de vigilancia intensificada del IDSN</a>, corte 8 de diciembre de 2026, 2:00 p.m. Se comparan con el mismo periodo de 2025-2026 (1 al 8 de diciembre). El IDSN publica totales, no casos, por eso en esta temporada no se muestran menores ni graves por municipio, ni el filtro por fecha clave.</p>
-          <p><b>Temporada:</b> 1 de diciembre a mediados de enero. <b>Fuera de temporada:</b> resto del año, por año y mes de la lesión; 2026 llega hasta la semana 37.</p>
-          <p><b>Lesión grave</b> (criterio del departamento): amputación, daño en ojos u oídos, fractura, lesión de vía aérea, trauma abdominal, quemadura de tercer grado o de 6 % o más del cuerpo, o muerte.</p>
-          <p><b>Confidencialidad:</b> detalles de un municipio con 5 casos o más; características con 10 casos o más; lo mismo para filtros de Nariño con menos de 10 casos.</p>
-          <p><b>Mapa de calor:</b> ubicación aproximada. Límites: DANE, MGN 2018. La oferta de justicia se activa en el botón de capas del mapa.</p></div>
       </div>
     </div>
   </aside>
@@ -780,7 +752,7 @@ function profiles(){const P=Pset(),kf=st.k<0?null:(k=>k===st.k),c=st.sel;
   const cu=src('cur'),sx=src('sex'),tn=Object.values(sx).reduce((s,x)=>s+x,0)||1;
   document.getElementById('chWho').innerHTML=bars(cu,{order:['Primera infancia (0-5)','Infancia (6-11)','Adolescencia (12-17)','Juventud (18-28)','Adultez (29-59)','Vejez (60+)']})+`<div class="pzsex"><span><b>${pct((sx['Hombre']||0)/tn)}</b> hombres</span><span><b>${pct((sx['Mujer']||0)/tn)}</b> mujeres</span></div>`;
   document.getElementById('chWhere').innerHTML=`${isLive()&&!c?'':`<h3>Lugar</h3>${bars(src('lug'),{limit:5})}`}<h3 style="margin-top:10px">Qué hacía la persona</h3>${bars(src('act'),{limit:4})}`;
-  document.getElementById('chLes').innerHTML=`<h3>Tipo de lesión</h3>${bars(src('les'),{tot:n})}<h3 style="margin-top:10px">Partes del cuerpo quemadas</h3>${bars(src('cue'),{tot:n})}<p class="maphint">Una persona puede tener varias lesiones.</p>`+(isLive()?`<p class="maphint">Fuente: IDSN, corte ${LV.corte}. Los casos por tipo de pólvora y actividad se calcularon con los porcentajes del tablero.</p>`:'');}
+  document.getElementById('chLes').innerHTML=`<h3>Tipo de lesión</h3>${bars(src('les'),{tot:n})}<h3 style="margin-top:10px">Partes del cuerpo quemadas</h3>${bars(src('cue'),{tot:n})}<p class="maphint">Una persona puede tener varias lesiones.</p>`+(isLive()?`<p class="maphint">Fuente: IDSN, corte ${LV.corte} Los casos por tipo de pólvora y actividad se calcularon con los porcentajes del tablero.</p>`:'');}
 
 /* ---------- pestañas ---------- */
 const TABS=['trata','polvora','reportar'];
@@ -794,8 +766,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 
 function render(){MC=munCounts(Pset(),st.k<0?null:(k=>k===st.k));munEl.value=st.sel||'';
   drawPer();drawHits();hero();drawTime();drawLay();renderMap();dossier();rank();profiles();}
-document.getElementById('pzCorte').textContent=PZ.corte;
-document.querySelector('.pztabs').addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(!b)return;const k=b.dataset.pane;
+(document.querySelector('.pztabs')||document.createElement('nav')).addEventListener('click',e=>{const b=e.target.closest('[data-pane]');if(!b)return;const k=b.dataset.pane;
   document.querySelectorAll('.pztabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pzpane').forEach(p=>p.hidden=p.dataset.pane!==k);document.querySelector('.pzbody').scrollTop=0;});
 document.getElementById('pzCol').onclick=e=>{const a=document.querySelector('.pzapp'),c=a.classList.toggle('collapsed');e.currentTarget.textContent=c?'▶':'◀';setTimeout(()=>map&&map.invalidateSize(),300);};
 document.getElementById('pzColR').onclick=e=>{const a=document.querySelector('.pzapp'),c=a.classList.toggle('collapsedR');e.currentTarget.textContent=c?'◀':'▶';setTimeout(()=>map&&map.invalidateSize(),300);};
