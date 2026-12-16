@@ -725,7 +725,7 @@ function renderMap(){const L_=LAY[st.layer];document.getElementById('mapTitle').
   if(L_.heat&&L.heatLayer){const P=Pset(),agg={};PZ.mun.forEach(([c,p,k,u,n])=>{if(!P.includes(p)||!okK(k))return;const pt=D.heatpt[c+'|'+u]||D.heatpt[c+'|1']||D.heatpt[c+'|0'];if(!pt)return;const kk=pt.join(',');agg[kk]=(agg[kk]||0)+n;});
     const pts=Object.entries(agg).map(([kk,n])=>{const [a,b]=kk.split(',').map(Number);return [a,b,n];});const mx=Math.max(1,...pts.map(p=>p[2]));
     heat=L.heatLayer(pts.map(([a,b,n])=>[a,b,Math.sqrt(n/mx)]),{radius:30,blur:22,maxZoom:9,max:.9,minOpacity:.35,gradient:{.15:HEATG[0],.35:HEATG[1],.55:HEATG[2],.78:HEATG[3],1:HEATG[4]}}).addTo(map);}
-  labels.clearLayers();const top=CODES.filter(c=>MC[c]).sort((a,b)=>MC[b]-MC[a]).slice(0,8);
+  labels.clearLayers();const top=(t=>t.length<=12?t:t.slice(0,8))(CODES.filter(c=>MC[c]).sort((a,b)=>MC[b]-MC[a]));
   new Set([...top,st.sel].filter(Boolean)).forEach(c=>{if(centroid[c])L.marker(centroid[c],{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:null,html:`<span class="pzlbl${st.sel===c?' sel':''}">${esc(NAMES[c])}<b>${fmt(MC[c]||0)}</b></span>`})}).addTo(labels);});}
 
 /* ---------- ficha ---------- */
@@ -803,7 +803,7 @@ function drawPrintMap(){const box=document.getElementById('pzPrintMap');if(!box)
   F.forEach(f=>{const c=f.properties.DIVIPOLA,on=st.sel===c;s+=`<path d="${path(f)}" fill="${col(c)}" stroke="${on?'#111':'#ffffff'}" stroke-width="${on?2.4:.8}" stroke-linejoin="round"/>`;});
   if(D.outline)D.outline.forEach(line=>{s+=`<polyline fill="none" stroke="#e8541f" stroke-width="2" points="${line.map(([la,lo])=>P([lo,la]).join(',')).join(' ')}"/>`;});
   const cen=c=>{const f=F.find(x=>x.properties.DIVIPOLA===c);let best=null,ba=-1;rings(f).forEach(p=>{const r=p[0];let a=0,cx=0,cy=0;for(let i=0;i<r.length-1;i++){const [xa,ya]=r[i],[xb,yb]=r[i+1],cr=xa*yb-xb*ya;a+=cr;cx+=(xa+xb)*cr;cy+=(ya+yb)*cr;}if(Math.abs(a)>ba){ba=Math.abs(a);best=[cx/(3*a),cy/(3*a)];}});return P(best).map(Number);};
-  const top=CODES.filter(c=>MC[c]).sort((a,b)=>MC[b]-MC[a]).slice(0,8);
+  const top=(t=>t.length<=12?t:t.slice(0,8))(CODES.filter(c=>MC[c]).sort((a,b)=>MC[b]-MC[a]));
   new Set([...top,st.sel].filter(Boolean)).forEach(c=>{const [x,y]=cen(c),tx=`${NAMES[c]} ${fmt(MC[c]||0)}`,w=tx.length*6.6+14;
     s+=`<g><rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="10" fill="#fff" stroke="#c9471f" stroke-width="1"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11.5" fill="#222"><tspan font-weight="600">${esc(NAMES[c])}</tspan> <tspan font-weight="800" fill="#b3341a">${fmt(MC[c]||0)}</tspan></text></g>`;});
   s+='</svg>';
