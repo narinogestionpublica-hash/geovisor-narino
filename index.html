@@ -711,7 +711,7 @@ if(hasL){map=L.map('map',{zoomSnap:.25,scrollWheelZoom:false});
     l.bindTooltip(()=>{const L_=LAY[st.layer],v=L_.v(c);return `<b>${esc(NAMES[c])}</b><br>${fmt(MC[c]||0)} personas lesionadas${st.layer==='men'||st.layer==='gra'?`<br>${L_.lab}: <b>${v==null?'protegido':fmt(v)}</b>`:''}<br><small>Clic para ver la ficha</small>`;},{sticky:true,className:'tip'});}}).addTo(map);
   const FB=()=>{const w=innerWidth>900&&!document.querySelector('.pzapp.collapsed');const r=innerWidth>900&&!document.querySelector('.pzapp.collapsedR');return {paddingTopLeft:[w?400:20,110],paddingBottomRight:[r?400:20,w?240:20]};};window.PZFB=FB;
   map.setView([1.55,-77.7],7);setTimeout(()=>{map.invalidateSize();map.flyToBounds(geoLayer.getBounds(),Object.assign({duration:1.4},FB()));},350);map.on('click',()=>map.scrollWheelZoom.enable());
-  labels=L.layerGroup().addTo(map);
+  labels=L.layerGroup().addTo(map);map.on('zoomend moveend',()=>{try{drawLabels();}catch(e){}});
   (window.PRINTFIT=window.PRINTFIT||{}).polvora=()=>{map.invalidateSize();map.fitBounds(geoLayer.getBounds(),window.PZFB?PZFB():{padding:[10,10]});};}
 else document.getElementById('map').innerHTML='<p style="padding:20px">No se pudo cargar el mapa. Revise su conexión a internet.</p>';
 const centroid={};if(hasL)geoLayer.eachLayer(l=>{centroid[l.feature.properties.DIVIPOLA]=l.getBounds().getCenter();});
@@ -726,7 +726,16 @@ function renderMap(){const L_=LAY[st.layer];document.getElementById('mapTitle').
     const pts=Object.entries(agg).map(([kk,n])=>{const [a,b]=kk.split(',').map(Number);return [a,b,n];});const mx=Math.max(1,...pts.map(p=>p[2]));
     heat=L.heatLayer(pts.map(([a,b,n])=>[a,b,Math.sqrt(n/mx)]),{radius:30,blur:22,maxZoom:9,max:.9,minOpacity:.35,gradient:{.15:HEATG[0],.35:HEATG[1],.55:HEATG[2],.78:HEATG[3],1:HEATG[4]}}).addTo(map);}
   labels.clearLayers();const top=(t=>t.length<=12?t:t.slice(0,8))(CODES.filter(c=>MC[c]).sort((a,b)=>MC[b]-MC[a]));
-  new Set([...top,st.sel].filter(Boolean)).forEach(c=>{if(centroid[c])L.marker(centroid[c],{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:null,html:`<span class="pzlbl${st.sel===c?' sel':''}">${esc(NAMES[c])}<b>${fmt(MC[c]||0)}</b></span>`})}).addTo(labels);});}
+  window.PZLBL=[...new Set([...top,st.sel].filter(Boolean))].filter(c=>centroid[c]);drawLabels();}
+function lblW(c,k){return (NAMES[c].length+String(fmt(MC[c]||0)).length+1)*k+22;}
+function declutter(items){const placed=[],OFF=[[0,0],[0,-24],[0,24],[0,-46],[0,46],[-1,0],[1,0],[-1,-24],[1,-24],[-1,24],[1,24],[0,-70],[0,70],[0,-94],[0,94]];
+  items.forEach(it=>{let best=null;for(const [ox,oy] of OFF){const x=it.x+(ox?ox*(it.w/2+18):0),y=it.y+oy;const hit=placed.some(p=>Math.abs(p.x-x)<(p.w+it.w)/2+3&&Math.abs(p.y-y)<it.h+2);if(!hit){best={x,y};break;}}
+    if(!best)best={x:it.x,y:it.y+(placed.length%2?1:-1)*118};it.lx=best.x;it.ly=best.y;placed.push({x:it.lx,y:it.ly,w:it.w});});return items;}
+function drawLabels(){if(!labels||!window.PZLBL)return;labels.clearLayers();
+  const its=window.PZLBL.map(c=>{const p=map.latLngToContainerPoint(centroid[c]);return {c,x:p.x,y:p.y,w:lblW(c,7.2),h:20};}).sort((a,b)=>(MC[b.c]||0)-(MC[a.c]||0));
+  declutter(its).forEach(it=>{const moved=Math.abs(it.lx-it.x)+Math.abs(it.ly-it.y)>1,ll=map.containerPointToLatLng([it.lx,it.ly]);
+    if(moved){L.polyline([centroid[it.c],ll],{color:'#8f2a14',weight:1.2,opacity:.85,interactive:false}).addTo(labels);L.circleMarker(centroid[it.c],{radius:2.5,color:'#8f2a14',fillColor:'#8f2a14',fillOpacity:1,weight:1,interactive:false}).addTo(labels);}
+    L.marker(ll,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:null,html:`<span class="pzlbl${st.sel===it.c?' sel':''}">${esc(NAMES[it.c])}<b>${fmt(MC[it.c]||0)}</b></span>`})}).addTo(labels);});}
 
 /* ---------- ficha ---------- */
 function dossier(){const el=document.getElementById('dossier'),P=Pset(),c=st.sel;
@@ -751,8 +760,8 @@ function dossier(){const el=document.getElementById('dossier'),P=Pset(),c=st.sel
   document.getElementById('clearSel').onclick=()=>selMun(null,true);}
 
 /* ---------- ranking ---------- */
-function rank(){const rows=CODES.filter(c=>MC[c]).sort((a,b)=>MC[b]-MC[a]).slice(0,10),mx=Math.max(1,...rows.map(c=>MC[c]));
-  document.getElementById('pzRankT').textContent='Municipios con más lesionados';
+function rank(){const all=CODES.filter(c=>MC[c]).sort((a,b)=>MC[b]-MC[a]),rows=all.length<=15?all:all.slice(0,10),mx=Math.max(1,...rows.map(c=>MC[c]));
+  document.getElementById('pzRankT').textContent=all.length<=15?`Municipios con lesionados (${all.length})`:`Los 10 municipios con más lesionados (de ${all.length})`;
   document.getElementById('pzRank').innerHTML=rows.length?`<div class="pzrank">${rows.map((c,i)=>`<button type="button" class="pzr${st.sel===c?' on':''}" data-c="${c}"><span class="n">${i+1}</span><span class="m">${esc(NAMES[c])}</span><span class="b"><i style="width:${(MC[c]/mx*100).toFixed(1)}%"></i></span><b>${fmt(MC[c])}</b></button>`).join('')}</div>`:'<p class="maphint">Sin casos con este filtro.</p>';}
 document.getElementById('pzRank').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){selMun(b.dataset.c,true);if(innerWidth<900)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'});}});
 
@@ -804,8 +813,9 @@ function drawPrintMap(){const box=document.getElementById('pzPrintMap');if(!box)
   if(D.outline)D.outline.forEach(line=>{s+=`<polyline fill="none" stroke="#e8541f" stroke-width="2" points="${line.map(([la,lo])=>P([lo,la]).join(',')).join(' ')}"/>`;});
   const cen=c=>{const f=F.find(x=>x.properties.DIVIPOLA===c);let best=null,ba=-1;rings(f).forEach(p=>{const r=p[0];let a=0,cx=0,cy=0;for(let i=0;i<r.length-1;i++){const [xa,ya]=r[i],[xb,yb]=r[i+1],cr=xa*yb-xb*ya;a+=cr;cx+=(xa+xb)*cr;cy+=(ya+yb)*cr;}if(Math.abs(a)>ba){ba=Math.abs(a);best=[cx/(3*a),cy/(3*a)];}});return P(best).map(Number);};
   const top=(t=>t.length<=12?t:t.slice(0,8))(CODES.filter(c=>MC[c]).sort((a,b)=>MC[b]-MC[a]));
-  new Set([...top,st.sel].filter(Boolean)).forEach(c=>{const [x,y]=cen(c),tx=`${NAMES[c]} ${fmt(MC[c]||0)}`,w=tx.length*6.6+14;
-    s+=`<g><rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="10" fill="#fff" stroke="#c9471f" stroke-width="1"/><text x="${x}" y="${y+4}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11.5" fill="#222"><tspan font-weight="600">${esc(NAMES[c])}</tspan> <tspan font-weight="800" fill="#b3341a">${fmt(MC[c]||0)}</tspan></text></g>`;});
+  const its=[...new Set([...top,st.sel].filter(Boolean))].map(c=>{const [x,y]=cen(c);return {c,x,y,w:lblW(c,7.4),h:20};}).sort((a,b)=>(MC[b.c]||0)-(MC[a.c]||0));
+  declutter(its).forEach(({c,x,y,lx,ly,w})=>{if(Math.abs(lx-x)+Math.abs(ly-y)>1)s+=`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#8f2a14" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="2.5" fill="#8f2a14"/>`;
+    s+=`<g><rect x="${lx-w/2}" y="${ly-10}" width="${w}" height="20" rx="10" fill="#fff" stroke="#c9471f" stroke-width="1"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11.5" fill="#222"><tspan font-weight="600">${esc(NAMES[c])}</tspan> <tspan font-weight="800" fill="#b3341a">${fmt(MC[c]||0)}</tspan></text></g>`;});
   s+='</svg>';
   const tit=(heatL?LAY.casos.title:L_.title)+' · '+perTxt()+(st.k>=0?' · '+kTxt():'');
   box.innerHTML=`<h2>${esc(tit)}</h2><div class="legend">${sc.items.map(([c,tx])=>`<span><i class="sw" style="background:${c}"></i>${esc(tx)}</span>`).join('')}</div>${s}<p class="maphint">Límites municipales: DANE, MGN 2018.${isLive()?` Datos preliminares del IDSN, corte ${LV.corte}`:''}</p>`;}
