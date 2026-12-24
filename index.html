@@ -362,7 +362,7 @@ body[data-tema="polvora"] footer{display:none}
 .pzrh h2{margin:0;font-size:16px;font-weight:800;color:#fff}
 .pzrh p{margin:2px 0 0;font-size:11.5px;color:#cfe8d7}
 .pzrbody{flex:1;overflow:auto;padding:12px;display:grid;gap:10px;align-content:start}
-.pzright .bars{display:grid;gap:4px}.pzright .bar .t span{font-size:12px}.pzright .bar em{font-size:11px}
+.pzright .bars{display:grid;gap:4px}.pzright .bar .t span{font-size:12px}.pzright .bar em{font-size:11px}.bar em b{color:#2a1a14;font-weight:700}
 .pzright .bar .t i{background:#fbd6c3}
 .pzapp.collapsed .pzside{transform:translateX(-110%);opacity:0;pointer-events:none}
 .pzapp.collapsedR .pzright{transform:translateX(110%);opacity:0;pointer-events:none}
@@ -759,7 +759,7 @@ document.getElementById('pzRank').addEventListener('click',e=>{const b=e.target.
 /* ---------- ¿cómo ocurren? ---------- */
 function bars(obj,o={}){let e=Object.entries(obj).filter(x=>x[1]);if(o.order)e=o.order.filter(k=>obj[k]).map(k=>[k,obj[k]]);else e.sort((a,b)=>b[1]-a[1]);if(o.limit)e=e.slice(0,o.limit);
   const tot=o.tot||Object.values(obj).reduce((s,x)=>s+x,0)||1,mx=Math.max(1,...e.map(x=>x[1]));if(!e.length)return '<p class="maphint">Sin datos.</p>';
-  return '<div class="bars">'+e.map(([k,v])=>`<div class="bar"><div class="t" title="${esc(k)}"><i style="width:${(v/mx*100).toFixed(1)}%"></i><span>${esc(k)}</span></div><em>${pct(v/tot)}</em></div>`).join('')+'</div>';}
+  return '<div class="bars">'+e.map(([k,v])=>`<div class="bar"><div class="t" title="${esc(k)}"><i style="width:${(v/mx*100).toFixed(1)}%"></i><span>${esc(k)}</span></div><em><b>${fmt(v)}</b> · ${pct(v/tot)}</em></div>`).join('')+'</div>';}
 function profiles(){const P=Pset(),kf=st.k<0?null:(k=>k===st.k),c=st.sel;
   document.querySelectorAll('.ppl').forEach(x=>x.textContent=(c?NAMES[c]:'Nariño')+' · '+perTxt()+(st.k>=0?' · '+kTxt():''));
   let n,src;if(c){n=MC[c]||0;src=(d)=>prof(d,P,null,c);}else{n=depSum(P,kf).n;src=(d)=>prof(d,P,kf,null);}
@@ -767,9 +767,9 @@ function profiles(){const P=Pset(),kf=st.k<0?null:(k=>k===st.k),c=st.sel;
   const ids=['chArt','chWho','chWhere','chLes'];
   if(!okc&&isLive()&&c){const m=`<p class="maphint">${esc(NAMES[c])} tiene ${n} caso${n===1?'':'s'}. El tablero del IDSN solo publica estas características para todo Nariño.</p>`;ids.forEach(id=>document.getElementById(id).innerHTML=m);return;}
   if(!okc){const m=`<p class="maphint">${c?esc(NAMES[c]):'Nariño'} tiene ${n} caso${n===1?'':'s'} ${c&&st.k>=0?'con el filtro de fecha':'en este periodo'}. ${c&&st.k>=0?'Quite el filtro de fecha para ver sus características (si tiene 10 casos o más).':'Con menos de 10 casos no se muestran estas características, para proteger la identidad de las personas lesionadas.'}</p>`;ids.forEach(id=>document.getElementById(id).innerHTML=m);return;}
-  document.getElementById('chArt').innerHTML=bars(src('art'),{limit:7})+'<p class="maphint">Porcentaje de lesionados según el tipo de pólvora.</p>';
+  document.getElementById('chArt').innerHTML=bars(src('art'),{limit:7})+'<p class="maphint">Número de lesionados y porcentaje según el tipo de pólvora.</p>';
   const cu=src('cur'),sx=src('sex'),tn=Object.values(sx).reduce((s,x)=>s+x,0)||1;
-  document.getElementById('chWho').innerHTML=bars(cu,{order:['Primera infancia (0-5)','Infancia (6-11)','Adolescencia (12-17)','Juventud (18-28)','Adultez (29-59)','Vejez (60+)']})+`<div class="pzsex"><span><b>${pct((sx['Hombre']||0)/tn)}</b> hombres</span><span><b>${pct((sx['Mujer']||0)/tn)}</b> mujeres</span></div>`;
+  document.getElementById('chWho').innerHTML=bars(cu,{order:['Primera infancia (0-5)','Infancia (6-11)','Adolescencia (12-17)','Juventud (18-28)','Adultez (29-59)','Vejez (60+)']})+`<div class="pzsex"><span><b>${fmt(sx['Hombre']||0)}</b> hombres (${pct((sx['Hombre']||0)/tn)})</span><span><b>${fmt(sx['Mujer']||0)}</b> mujeres (${pct((sx['Mujer']||0)/tn)})</span></div>`;
   document.getElementById('chWhere').innerHTML=`${isLive()&&!c?'':`<h3>Lugar</h3>${bars(src('lug'),{limit:5})}`}<h3 style="margin-top:10px">Qué hacía la persona</h3>${bars(src('act'),{limit:4})}`;
   document.getElementById('chLes').innerHTML=`<h3>Tipo de lesión</h3>${bars(src('les'),{tot:n})}<h3 style="margin-top:10px">Partes del cuerpo quemadas</h3>${bars(src('cue'),{tot:n})}<p class="maphint">Una persona puede tener varias lesiones.</p>`+(isLive()?`<p class="maphint">Fuente: IDSN, corte ${LV.corte} Los casos por tipo de pólvora y actividad se calcularon con los porcentajes del tablero.</p>`:'');}
 
